@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QueryQuest — Learn SQL by Running It</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FFFFFF;
+  --bg-soft:#F5F2FF;
+  --bg-soft-2:#FBF9FF;
+  --ink:#211B36;
+  --ink-soft:#5B5470;
+  --line:#E7E1F7;
+  --card:#FFFFFF;
+
+  --teal:#0FB3A0;
+  --teal-ink:#066B60;
+  --teal-bg:#E3FAF5;
+
+  --indigo:#5B4FE9;
+  --indigo-ink:#3D33B0;
+  --indigo-bg:#EDEBFF;
+
+  --pink:#F0479A;
+  --pink-ink:#B7297A;
+  --pink-bg:#FFE9F4;
+
+  --coral:#FF6B4A;
+  --coral-ink:#C7481F;
+  --coral-bg:#FFEBE4;
+
+  --gold:#FFB627;
+  --gold-ink:#9A6B00;
+  --gold-bg:#FFF3D6;
+  --ok:#1CAA6D;
+  --err:#E4453A;
+
+  --radius:16px;
+  --shadow:0 8px 24px -8px rgba(33,27,54,0.16);
+  --shadow-sm:0 2px 8px -2px rgba(33,27,54,0.12);
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+@media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto;} *{animation-duration:0.01ms !important; transition-duration:0.01ms !important;} }
+
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:'Plus Jakarta Sans', sans-serif;
+  line-height:1.55;
+}
+h1,h2,h3,h4{ font-family:'Baloo 2', sans-serif; margin:0 0 .4em 0; letter-spacing:.2px;}
+code, .mono{ font-family:'JetBrains Mono', monospace; }
+a{color:var(--indigo);}
+:focus-visible{ outline:3px solid var(--gold); outline-offset:2px; border-radius:6px;}
+
+/* ---------- layout shell ---------- */
+.shell{ display:flex; min-height:100vh; }
+
+.sidebar{
+  width:280px; flex-shrink:0;
+  background:var(--bg-soft-2);
+  border-right:1px solid var(--line);
+  position:sticky; top:0; height:100vh; overflow-y:auto;
+  padding:22px 16px 40px;
+}
+.brand{ display:flex; align-items:center; gap:10px; padding:6px 8px 18px; }
+.brand-mark{
+  width:38px; height:38px; border-radius:11px;
+  background:linear-gradient(135deg, var(--indigo), var(--pink));
+  display:flex; align-items:center; justify-content:center;
+  color:white; font-family:'Baloo 2'; font-weight:800; font-size:18px;
+  box-shadow:var(--shadow-sm);
+  flex-shrink:0;
+}
+.brand-text h1{ font-size:19px; margin:0; }
+.brand-text span{ font-size:12px; color:var(--ink-soft); }
+
+.progress-card{
+  background:var(--card); border:1px solid var(--line); border-radius:12px;
+  padding:12px 14px; margin-bottom:18px;
+}
+.progress-card .label{ display:flex; justify-content:space-between; font-size:12.5px; color:var(--ink-soft); margin-bottom:6px; font-weight:600;}
+.progress-track{ height:8px; background:var(--bg-soft); border-radius:99px; overflow:hidden;}
+.progress-fill{ height:100%; width:0%; background:linear-gradient(90deg, var(--teal), var(--indigo), var(--pink), var(--coral)); border-radius:99px; transition:width .4s ease;}
+
+.nav-group{ margin-bottom:14px; }
+.nav-group-label{
+  font-size:11px; text-transform:uppercase; letter-spacing:.08em; font-weight:700;
+  color:var(--ink-soft); padding:6px 10px; display:flex; align-items:center; gap:6px;
+}
+.nav-dot{ width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+.nav-link{
+  display:flex; align-items:center; gap:8px;
+  padding:7px 10px 7px 24px; font-size:13.5px; border-radius:9px; color:var(--ink);
+  text-decoration:none; cursor:pointer; border:1px solid transparent;
+}
+.nav-link:hover{ background:var(--bg-soft); }
+.nav-link.active{ background:var(--card); border-color:var(--line); box-shadow:var(--shadow-sm); font-weight:600;}
+.nav-check{ width:16px; height:16px; border-radius:50%; border:2px solid var(--line); flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:10px; color:white;}
+.nav-check.done{ background:var(--ok); border-color:var(--ok); }
+
+.schema-btn{
+  width:100%; margin-top:10px; padding:9px 12px; border-radius:10px;
+  background:var(--indigo-bg); color:var(--indigo-ink); border:1px solid var(--indigo-bg);
+  font-family:inherit; font-weight:700; font-size:13px; cursor:pointer;
+}
+.schema-btn:hover{ filter:brightness(0.97); }
+
+.main{ flex:1; min-width:0; }
+
+/* ---------- hero ---------- */
+.hero{
+  padding:64px 56px 40px; max-width:900px;
+  background:
+    radial-gradient(600px 220px at 85% -10%, var(--pink-bg), transparent 60%),
+    radial-gradient(500px 200px at 10% -20%, var(--teal-bg), transparent 60%);
+}
+.hero .eyebrow{
+  display:inline-flex; align-items:center; gap:6px;
+  font-size:12.5px; font-weight:700; color:var(--coral-ink); background:var(--coral-bg);
+  padding:5px 12px; border-radius:99px; margin-bottom:16px;
+}
+.hero h1{ font-size:44px; line-height:1.08; margin-bottom:14px;}
+.hero h1 .accent{ background:linear-gradient(90deg, var(--indigo), var(--pink)); -webkit-background-clip:text; background-clip:text; color:transparent;}
+.hero p.lead{ font-size:16.5px; color:var(--ink-soft); max-width:640px; margin-bottom:22px;}
+.hero-stats{ display:flex; gap:28px; flex-wrap:wrap; }
+.hero-stat b{ font-family:'Baloo 2'; font-size:22px; display:block; }
+.hero-stat span{ font-size:12.5px; color:var(--ink-soft); }
+
+/* ---------- lesson module ---------- */
+.lesson{ padding:34px 56px; max-width:900px; border-top:1px solid var(--line); scroll-margin-top:20px;}
+.lesson-head{ display:flex; align-items:center; gap:10px; margin-bottom:10px; flex-wrap:wrap;}
+.pill{ font-size:11.5px; font-weight:700; padding:4px 10px; border-radius:99px; }
+.lesson h2{ font-size:26px; margin:6px 0 12px; }
+.lesson .prose p{ margin:0 0 12px; color:var(--ink); }
+.lesson .prose ul{ margin:0 0 14px; padding-left:20px; color:var(--ink);}
+.lesson .prose li{ margin-bottom:5px; }
+.lesson .prose strong{ color:var(--ink); }
+
+.syntax-box{
+  background:var(--bg-soft-2); border:1px dashed var(--line); border-radius:12px;
+  padding:12px 16px; margin:14px 0 18px; font-size:13.5px;
+}
+.syntax-box .tag{ font-size:11px; font-weight:700; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.06em; display:block; margin-bottom:4px;}
+.syntax-box pre{ margin:0; white-space:pre-wrap; color:var(--indigo-ink); }
+
+/* console / editor */
+.console{
+  background:#221C36; border-radius:14px; overflow:hidden; box-shadow:var(--shadow); margin:16px 0;
+}
+.console-bar{ display:flex; align-items:center; justify-content:space-between; padding:10px 14px; background:#2C2447;}
+.console-dots{ display:flex; gap:6px; }
+.console-dots span{ width:10px; height:10px; border-radius:50%; display:block;}
+.console-dots span:nth-child(1){ background:var(--coral);}
+.console-dots span:nth-child(2){ background:var(--gold);}
+.console-dots span:nth-child(3){ background:var(--teal);}
+.console-title{ color:#C9C2EA; font-size:12px; font-family:'JetBrains Mono';}
+.run-btn{
+  background:linear-gradient(135deg, var(--teal), var(--indigo)); color:white; border:none;
+  padding:7px 16px; border-radius:8px; font-weight:700; font-size:12.5px; cursor:pointer;
+  font-family:'Plus Jakarta Sans'; display:flex; align-items:center; gap:6px;
+}
+.run-btn:hover{ filter:brightness(1.08); }
+.run-btn:active{ transform:translateY(1px); }
+
+.sql-editor{
+  width:100%; min-height:96px; resize:vertical; border:none; outline:none;
+  background:#221C36; color:#F3F1FB; font-family:'JetBrains Mono', monospace; font-size:13.5px;
+  padding:16px; line-height:1.6; tab-size:2;
+}
+.sql-editor:focus-visible{ outline:2px solid var(--gold); outline-offset:-2px; }
+
+.result-wrap{ background:#1B1630; padding:0 16px 16px; }
+.result-msg{ padding:12px 0; font-family:'JetBrains Mono'; font-size:12.5px; color:#B9B2DA;}
+.result-msg.error{ color:#FF9C8E; }
+.result-msg.ok{ color:#7CE0C0; }
+.result-table-scroll{ overflow-x:auto; border-radius:8px; border:1px solid #362B58;}
+table.result-table{ border-collapse:collapse; width:100%; font-size:12.5px; font-family:'JetBrains Mono'; background:#1E1836;}
+table.result-table th{ background:#2C2447; color:#C9C2EA; text-align:left; padding:8px 12px; position:sticky; top:0; white-space:nowrap;}
+table.result-table td{ padding:7px 12px; color:#F3F1FB; border-top:1px solid #2C2447; white-space:nowrap;}
+table.result-table tr:nth-child(even) td{ background:#221C3B; }
+
+/* quiz + challenge */
+.check-block{
+  border:1px solid var(--line); border-radius:14px; padding:18px 20px; margin-top:18px; background:var(--bg-soft-2);
+}
+.check-block h4{ font-size:14px; margin-bottom:10px; display:flex; align-items:center; gap:8px;}
+.badge-icon{ width:22px; height:22px; border-radius:7px; display:flex; align-items:center; justify-content:center; font-size:12px; color:white; flex-shrink:0;}
+.quiz-options{ display:flex; flex-direction:column; gap:8px; }
+.quiz-opt{
+  text-align:left; padding:10px 14px; border-radius:10px; border:1.5px solid var(--line);
+  background:var(--card); cursor:pointer; font-family:inherit; font-size:13.5px; color:var(--ink);
+}
+.quiz-opt:hover{ border-color:var(--indigo); }
+.quiz-opt.correct{ border-color:var(--ok); background:#E9F9F1; font-weight:600; }
+.quiz-opt.wrong{ border-color:var(--err); background:#FDECEA; }
+.quiz-feedback{ margin-top:10px; font-size:13px; padding:10px 12px; border-radius:9px; display:none; }
+.quiz-feedback.show{ display:block; }
+.quiz-feedback.ok{ background:#E9F9F1; color:var(--teal-ink); }
+.quiz-feedback.bad{ background:#FDECEA; color:var(--err); }
+
+.challenge-task{ font-size:13.5px; margin-bottom:10px; color:var(--ink); }
+.challenge-feedback{ margin-top:10px; font-size:13px; padding:10px 12px; border-radius:9px; display:none; font-weight:600;}
+.challenge-feedback.show{ display:block; }
+.challenge-feedback.ok{ background:#E9F9F1; color:var(--teal-ink); }
+.challenge-feedback.bad{ background:#FDECEA; color:var(--err); }
+.reveal-btn{
+  background:none; border:none; color:var(--indigo-ink); font-weight:700; font-size:12.5px; cursor:pointer;
+  padding:4px 0; text-decoration:underline; font-family:inherit;
+}
+
+/* schema drawer */
+.overlay{ position:fixed; inset:0; background:rgba(33,27,54,0.45); display:none; z-index:40;}
+.overlay.show{ display:block; }
+.drawer{
+  position:fixed; top:0; right:-420px; width:400px; max-width:92vw; height:100vh; background:var(--card);
+  box-shadow:-14px 0 40px rgba(0,0,0,0.2); z-index:50; transition:right .3s ease; overflow-y:auto; padding:22px;
+}
+.drawer.show{ right:0; }
+.drawer h3{ display:flex; justify-content:space-between; align-items:center; }
+.drawer-close{ background:var(--bg-soft); border:none; width:30px; height:30px; border-radius:8px; cursor:pointer; font-size:16px;}
+.schema-table{ margin-bottom:18px; border:1px solid var(--line); border-radius:10px; overflow:hidden;}
+.schema-table .t-name{ background:var(--bg-soft); padding:8px 12px; font-weight:700; font-family:'JetBrains Mono'; font-size:13px;}
+.schema-table .t-cols{ padding:8px 12px; font-family:'JetBrains Mono'; font-size:12px; color:var(--ink-soft);}
+.schema-table .t-cols div{ padding:2px 0; }
+
+/* footer */
+.site-footer{ padding:40px 56px 80px; max-width:900px; color:var(--ink-soft); font-size:13px; }
+
+/* mobile */
+.menu-toggle{ display:none; }
+@media (max-width: 880px){
+  .shell{ flex-direction:column; }
+  .sidebar{ position:relative; height:auto; width:100%; top:0; }
+  .hero, .lesson, .site-footer{ padding-left:20px; padding-right:20px; }
+  .hero h1{ font-size:32px; }
+}
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <nav class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark">Q</div>
+      <div class="brand-text">
+        <h1>QueryQuest</h1>
+        <span>Live SQL tutorial</span>
+      </div>
+    </div>
+
+    <div class="progress-card">
+      <div class="label"><span>Your progress</span><span id="progress-count">0/0</span></div>
+      <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+    </div>
+
+    <button class="schema-btn" id="schema-open">🗂 View sample database</button>
+
+    <div id="nav-groups"></div>
+  </nav>
+
+  <main class="main">
+    <section class="hero">
+      <span class="eyebrow">✨ Runs real SQL, right in your browser</span>
+      <h1>Learn SQL by <span class="accent">running it</span>, not just reading it.</h1>
+      <p class="lead">Every lesson below has a live SQLite console pre-loaded with a small company database — employees, departments, products and orders. Edit the query, hit run, and watch real results come back. Start at SELECT, finish at transactions, indexes, triggers and a full capstone query — each lesson ends with a check so you know it stuck.</p>
+      <div class="hero-stats">
+        <div class="hero-stat"><b id="stat-lessons">0</b><span>lessons, beginner → pro</span></div>
+        <div class="hero-stat"><b id="stat-agg">0</b><span>on aggregate functions</span></div>
+        <div class="hero-stat"><b>5</b><span>skill tracks</span></div>
+      </div>
+    </section>
+
+    <div id="lessons-root"></div>
+
+    <footer class="site-footer">
+      Built with sql.js (SQLite compiled to WebAssembly) — every query above runs for real, entirely in your browser. Nothing is sent to a server. This is a single self-contained HTML file, so feel free to open it in a text editor and change the lessons, the sample data, or the styling.
+    </footer>
+  </main>
+</div>
+
+<div class="overlay" id="overlay"></div>
+<div class="drawer" id="drawer">
+  <h3>Sample database <button class="drawer-close" id="drawer-close">✕</button></h3>
+  <p style="font-size:13px;color:var(--ink-soft);margin-top:4px;">Four tables, already loaded into every console on this page.</p>
+  <div id="drawer-body"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
+<script>
+/* ============================= DATA ============================= */
+
+const SCHEMA_SQL = `
+CREATE TABLE departments (
+  id INTEGER PRIMARY KEY, name TEXT, budget INTEGER, location TEXT
+);
+CREATE TABLE employees (
+  id INTEGER PRIMARY KEY, name TEXT, department_id INTEGER, salary INTEGER,
+  hire_date TEXT, manager_id INTEGER, gender TEXT
+);
+CREATE TABLE products (
+  id INTEGER PRIMARY KEY, name TEXT, category TEXT, price REAL, stock INTEGER
+);
+CREATE TABLE orders (
+  id INTEGER PRIMARY KEY, employee_id INTEGER, product_id INTEGER, customer_name TEXT,
+  order_date TEXT, quantity INTEGER, status TEXT
+);
+
+INSERT INTO departments VALUES
+ (1,'Engineering',500000,'Bangalore'),
+ (2,'Sales',300000,'Mumbai'),
+ (3,'Marketing',200000,'Delhi'),
+ (4,'HR',120000,'Chennai'),
+ (5,'Finance',250000,'Chennai');
+
+INSERT INTO employees VALUES
+ (1,'Aarav Sharma',1,95000,'2019-03-12',NULL,'M'),
+ (2,'Priya Nair',1,88000,'2020-07-01',1,'F'),
+ (3,'Rohan Mehta',1,76000,'2021-01-15',1,'M'),
+ (4,'Sneha Iyer',1,82000,'2018-11-20',1,'F'),
+ (5,'Vikram Rao',2,65000,'2019-06-10',NULL,'M'),
+ (6,'Ananya Das',2,58000,'2021-09-05',5,'F'),
+ (7,'Karan Malhotra',2,61000,'2020-02-28',5,'M'),
+ (8,'Divya Menon',3,54000,'2022-04-18',NULL,'F'),
+ (9,'Arjun Kapoor',3,49000,'2021-12-01',8,'M'),
+ (10,'Meera Pillai',4,47000,'2019-08-22',NULL,'F'),
+ (11,'Rahul Verma',4,45000,'2020-10-14',10,'M'),
+ (12,'Kavya Reddy',5,72000,'2018-05-30',NULL,'F'),
+ (13,'Aditya Joshi',5,68000,'2021-03-25',12,'M'),
+ (14,'Ishita Bose',1,91000,'2017-09-09',1,'F'),
+ (15,'Nikhil Chawla',2,59000,'2022-01-11',5,'M');
+
+INSERT INTO products VALUES
+ (1,'Wireless Mouse','Electronics',799,150),
+ (2,'Mechanical Keyboard','Electronics',3499,80),
+ (3,'USB-C Hub','Electronics',1299,120),
+ (4,'Office Chair','Furniture',8999,40),
+ (5,'Standing Desk','Furniture',15999,25),
+ (6,'Notebook Set','Stationery',199,500),
+ (7,'Gel Pens Pack','Stationery',149,600),
+ (8,'Desk Lamp','Furniture',1899,90),
+ (9,'Webcam HD','Electronics',2499,70),
+ (10,'Monitor 24in','Electronics',10999,55),
+ (11,'Whiteboard','Stationery',2299,35),
+ (12,'Bluetooth Speaker','Electronics',1999,100);
+
+INSERT INTO orders VALUES
+ (1,5,1,'Rajesh Kumar','2023-01-15',3,'Completed'),
+ (2,5,4,'Anita Singh','2023-01-20',1,'Completed'),
+ (3,6,2,'Suresh Babu','2023-02-05',2,'Completed'),
+ (4,7,9,'Neha Gupta','2023-02-14',1,'Pending'),
+ (5,5,10,'Rajesh Kumar','2023-02-28',1,'Completed'),
+ (6,15,6,'Manoj Tiwari','2023-03-10',10,'Completed'),
+ (7,6,7,'Pooja Shah','2023-03-15',5,'Completed'),
+ (8,7,3,'Amit Patel','2023-04-02',2,'Cancelled'),
+ (9,5,8,'Anita Singh','2023-04-18',1,'Completed'),
+ (10,6,12,'Suresh Babu','2023-05-01',1,'Completed'),
+ (11,15,1,'Manoj Tiwari','2023-05-12',4,'Completed'),
+ (12,7,5,'Neha Gupta','2023-06-01',1,'Pending'),
+ (13,5,2,'Rajesh Kumar','2023-06-20',1,'Completed'),
+ (14,6,11,'Pooja Shah','2023-07-05',2,'Completed'),
+ (15,15,9,'Manoj Tiwari','2023-07-19',1,'Cancelled'),
+ (16,7,10,'Amit Patel','2023-08-02',1,'Completed'),
+ (17,5,6,'Anita Singh','2023-08-15',20,'Completed'),
+ (18,6,3,'Suresh Babu','2023-09-01',3,'Completed'),
+ (19,15,4,'Manoj Tiwari','2023-09-14',1,'Pending'),
+ (20,7,12,'Neha Gupta','2023-10-05',2,'Completed'),
+ (21,5,7,'Rajesh Kumar','2023-10-22',8,'Completed'),
+ (22,6,8,'Pooja Shah','2023-11-03',1,'Completed'),
+ (23,15,2,'Manoj Tiwari','2023-11-18',1,'Completed'),
+ (24,7,1,'Amit Patel','2023-12-01',5,'Completed'),
+ (25,5,9,'Anita Singh','2023-12-20',2,'Completed');
+`;
+
+const CATEGORIES = [
+  { id:'beginner',     label:'Beginner',              color:'teal'   },
+  { id:'intermediate', label:'Intermediate',          color:'indigo' },
+  { id:'advanced',     label:'Advanced',              color:'pink'   },
+  { id:'aggregate',    label:'Aggregate Deep Dive',   color:'coral'  },
+  { id:'professional', label:'Professional Toolkit',  color:'gold'   },
+];
+
+const LESSONS = [
+/* ---------------------------- BEGINNER ---------------------------- */
+{
+  id:'select', category:'beginner', title:'SELECT — choosing columns',
+  prose:`<p>Every query starts with <strong>SELECT</strong>: it tells SQL which columns you want back, and <strong>FROM</strong> tells it which table to pull them from.</p>
+  <ul><li>Use <code>*</code> to grab every column.</li><li>List specific columns, separated by commas, to grab only what you need.</li><li>You can rename a column in the output with <code>AS</code>.</li></ul>`,
+  syntax:`SELECT column1, column2 AS nickname\nFROM table_name;`,
+  defaultQuery:`SELECT name, salary AS annual_salary\nFROM employees\nLIMIT 5;`,
+  quiz:{ q:'Which keyword renames a column in your result set?', options:['AS','RENAME','LIKE','ALIAS()'], correct:0,
+    explain:'AS creates an alias for a column (or table) in the output, e.g. salary AS annual_salary.' },
+  challenge:{ task:'Write a query that returns the name and department_id columns of every employee.',
+    solution:`SELECT name, department_id FROM employees;`, orderMatters:true }
+},
+{
+  id:'where', category:'beginner', title:'WHERE — filtering rows',
+  prose:`<p><strong>WHERE</strong> filters rows before they're returned, using a condition. Combine conditions with <code>AND</code> / <code>OR</code>, and use <code>NOT</code> to invert one.</p>
+  <ul><li>Comparisons: <code>=  !=  &gt;  &lt;  &gt;=  &lt;=</code></li><li><code>BETWEEN a AND b</code>, <code>IN (list)</code>, <code>LIKE 'pattern%'</code></li><li><code>IS NULL</code> / <code>IS NOT NULL</code> — never use <code>= NULL</code>, it won't match.</li></ul>`,
+  syntax:`SELECT * FROM table_name\nWHERE condition;`,
+  defaultQuery:`SELECT name, department_id, salary\nFROM employees\nWHERE salary > 70000 AND department_id = 1;`,
+  quiz:{ q:'How do you correctly check for a NULL manager_id?', options:['manager_id = NULL','manager_id == NULL','manager_id IS NULL','manager_id NULL'], correct:2,
+    explain:'NULL means "unknown", so equality comparisons never match it. IS NULL / IS NOT NULL are the only correct checks.' },
+  challenge:{ task:'Find every employee in department 2 whose salary is at least 60000.',
+    solution:`SELECT * FROM employees WHERE department_id = 2 AND salary >= 60000;`, orderMatters:false }
+},
+{
+  id:'orderby', category:'beginner', title:'ORDER BY — sorting results',
+  prose:`<p><strong>ORDER BY</strong> sorts your result set. Default is ascending (<code>ASC</code>); add <code>DESC</code> for descending. You can sort by multiple columns — later ones break ties in earlier ones.</p>`,
+  syntax:`SELECT * FROM table_name\nORDER BY column1 DESC, column2 ASC;`,
+  defaultQuery:`SELECT name, department_id, salary\nFROM employees\nORDER BY department_id ASC, salary DESC;`,
+  quiz:{ q:'What does ORDER BY salary DESC, name ASC do?', options:[
+    'Sorts by name first, salary breaks ties','Sorts by salary highest→lowest, name A→Z breaks ties',
+    'Sorts randomly','Removes duplicate salaries'], correct:1,
+    explain:'The first column is the primary sort key; each following column only matters when the previous one ties.' },
+  challenge:{ task:'List employees ordered from lowest to highest salary.',
+    solution:`SELECT * FROM employees ORDER BY salary ASC;`, orderMatters:true }
+},
+{
+  id:'distinct', category:'beginner', title:'DISTINCT — unique values',
+  prose:`<p><strong>DISTINCT</strong> removes duplicate rows from your result. Applied to a single column, it gives you the unique values that appear; applied to multiple columns, it gives unique combinations.</p>`,
+  syntax:`SELECT DISTINCT column1 FROM table_name;`,
+  defaultQuery:`SELECT DISTINCT category FROM products;`,
+  quiz:{ q:'SELECT DISTINCT department_id, gender FROM employees returns...', options:[
+    'One row per department only','One row per unique department_id + gender pairing',
+    'All employees, no change','An error'], correct:1,
+    explain:'DISTINCT considers the full row of listed columns, so it de-duplicates combinations, not each column separately.' },
+  challenge:{ task:'Return the distinct list of order statuses that appear in the orders table.',
+    solution:`SELECT DISTINCT status FROM orders;`, orderMatters:false }
+},
+{
+  id:'limitoffset', category:'beginner', title:'LIMIT & OFFSET — paging results',
+  prose:`<p><strong>LIMIT</strong> caps how many rows come back — handy for previews or "top N" queries. <strong>OFFSET</strong> skips a number of rows first, which lets you page through results.</p>`,
+  syntax:`SELECT * FROM table_name\nORDER BY column\nLIMIT n OFFSET m;`,
+  defaultQuery:`SELECT name, salary FROM employees\nORDER BY salary DESC\nLIMIT 3;`,
+  quiz:{ q:'To get results 11–20 when sorted by a column, you would use...', options:[
+    'LIMIT 10 OFFSET 10','LIMIT 20 OFFSET 11','LIMIT 10 OFFSET 20','OFFSET 10 LIMIT 20'], correct:0,
+    explain:'OFFSET 10 skips the first 10 rows (1–10), then LIMIT 10 grabs the next 10 (11–20).' },
+  challenge:{ task:'Find the 2nd and 3rd highest paid employees (i.e. skip the top earner, then take 2).',
+    solution:`SELECT name, salary FROM employees ORDER BY salary DESC LIMIT 2 OFFSET 1;`, orderMatters:true }
+},
+
+/* ---------------------------- INTERMEDIATE ---------------------------- */
+{
+  id:'groupby', category:'intermediate', title:'GROUP BY — grouping rows',
+  prose:`<p><strong>GROUP BY</strong> collapses rows that share a value into a single row per group, so you can run aggregate functions (like COUNT or SUM) on each group separately.</p>
+  <p>Rule of thumb: every non-aggregated column in SELECT must appear in GROUP BY.</p>`,
+  syntax:`SELECT department_id, COUNT(*) AS headcount\nFROM employees\nGROUP BY department_id;`,
+  defaultQuery:`SELECT department_id, COUNT(*) AS headcount, AVG(salary) AS avg_salary\nFROM employees\nGROUP BY department_id;`,
+  quiz:{ q:'What does GROUP BY actually do to your rows?', options:[
+    'Deletes duplicate rows','Sorts rows alphabetically','Collapses rows sharing a value into one row per group',
+    'Filters rows before aggregation'], correct:2,
+    explain:'GROUP BY buckets rows by the grouping column(s), and aggregate functions then compute one value per bucket.' },
+  challenge:{ task:'For each department_id, count how many employees are in it.',
+    solution:`SELECT department_id, COUNT(*) AS headcount FROM employees GROUP BY department_id;`, orderMatters:false }
+},
+{
+  id:'having', category:'intermediate', title:'HAVING — filtering groups',
+  prose:`<p><strong>WHERE</strong> filters individual rows <em>before</em> grouping. <strong>HAVING</strong> filters whole groups <em>after</em> aggregation — so it's the only place you can write a condition on something like COUNT(*) or SUM(...).</p>`,
+  syntax:`SELECT department_id, COUNT(*) AS headcount\nFROM employees\nGROUP BY department_id\nHAVING COUNT(*) > 2;`,
+  defaultQuery:`SELECT department_id, AVG(salary) AS avg_salary\nFROM employees\nGROUP BY department_id\nHAVING AVG(salary) > 65000;`,
+  quiz:{ q:'Why can\'t you write WHERE COUNT(*) > 2 instead of HAVING?', options:[
+    'You can, they are identical','WHERE runs before grouping happens, so aggregates don\'t exist yet',
+    'COUNT(*) is not a real function','HAVING is faster, that\'s the only difference'], correct:1,
+    explain:'WHERE filters raw rows before GROUP BY runs. By that point aggregates haven\'t been computed, so SQL rejects them there.' },
+  challenge:{ task:'Show departments that have more than 2 employees.',
+    solution:`SELECT department_id, COUNT(*) c FROM employees GROUP BY department_id HAVING COUNT(*) > 2;`, orderMatters:false }
+},
+{
+  id:'innerjoin', category:'intermediate', title:'INNER JOIN — combining tables',
+  prose:`<p>Real data lives in multiple related tables. <strong>INNER JOIN</strong> combines rows from two tables where a matching condition (usually a foreign key = primary key) is true on both sides. Rows with no match on either side are dropped.</p>`,
+  syntax:`SELECT a.col, b.col\nFROM table_a a\nJOIN table_b b ON a.key = b.key;`,
+  defaultQuery:`SELECT e.name, d.name AS department, e.salary\nFROM employees e\nJOIN departments d ON e.department_id = d.id\nORDER BY e.salary DESC\nLIMIT 5;`,
+  quiz:{ q:'An INNER JOIN between employees and departments will exclude...', options:[
+    'Nothing, all rows always appear','An employee whose department_id has no matching row in departments',
+    'Departments with a big budget','Employees hired before 2020'], correct:1,
+    explain:'INNER JOIN only keeps rows where the join condition matches on both sides — unmatched rows from either table are dropped.' },
+  challenge:{ task:'List each order\'s customer_name alongside the product name it was for.',
+    solution:`SELECT o.customer_name, p.name AS product FROM orders o JOIN products p ON o.product_id = p.id;`, orderMatters:false }
+},
+{
+  id:'leftjoin', category:'intermediate', title:'LEFT JOIN — keeping unmatched rows',
+  prose:`<p><strong>LEFT JOIN</strong> keeps every row from the left table, filling in <code>NULL</code>s for columns from the right table when there's no match. This is the go-to for "show me everything, plus related info if it exists" — like departments even if they currently have zero employees.</p>
+  <p>SQLite (used in this tutorial) also supports RIGHT JOIN and FULL OUTER JOIN as of newer versions — they work the same way, just flipping or combining which side is preserved.</p>`,
+  syntax:`SELECT a.col, b.col\nFROM table_a a\nLEFT JOIN table_b b ON a.key = b.key;`,
+  defaultQuery:`SELECT d.name AS department, COUNT(e.id) AS headcount\nFROM departments d\nLEFT JOIN employees e ON e.department_id = d.id\nGROUP BY d.name;`,
+  quiz:{ q:'With LEFT JOIN, a department with zero employees will show up with...', options:[
+    'It won\'t show up at all','headcount = NULL and no row','A row where COUNT(e.id) = 0',
+    'A SQL error'], correct:2,
+    explain:'LEFT JOIN keeps the department row regardless of matches; COUNT(e.id) correctly counts 0 because it skips NULLs.' },
+  challenge:{ task:'List every product, and the customer_name for any order placed on it (include products never ordered).',
+    solution:`SELECT p.name, o.customer_name FROM products p LEFT JOIN orders o ON o.product_id = p.id;`, orderMatters:false }
+},
+{
+  id:'subquery', category:'intermediate', title:'Subqueries — a query inside a query',
+  prose:`<p>A <strong>subquery</strong> is a SELECT nested inside another query, usually in the WHERE clause. It's evaluated first, and its result is used by the outer query — for example, to compare against a list with <code>IN</code>, or a single value.</p>`,
+  syntax:`SELECT * FROM table_a\nWHERE column IN (SELECT column FROM table_b WHERE condition);`,
+  defaultQuery:`SELECT name, salary FROM employees\nWHERE salary > (SELECT AVG(salary) FROM employees);`,
+  quiz:{ q:'A subquery inside WHERE ... IN (...) is evaluated...', options:[
+    'At the same time as the outer query, row by row',
+    'First — its result becomes a list the outer query checks against',
+    'Never — it\'s just documentation','Only if the outer query returns 0 rows'], correct:1,
+    explain:'The inner SELECT runs first and produces a set of values; the outer query then filters using that set.' },
+  challenge:{ task:'Find employees who earn more than employee id 6 (Ananya Das).',
+    solution:`SELECT name, salary FROM employees WHERE salary > (SELECT salary FROM employees WHERE id = 6);`, orderMatters:false }
+},
+{
+  id:'union', category:'intermediate', title:'UNION & UNION ALL — stacking results',
+  prose:`<p><strong>UNION</strong> stacks the results of two SELECTs with the same number/type of columns into one result set, removing duplicate rows. <strong>UNION ALL</strong> does the same but keeps duplicates — and is faster, since it skips the de-duplication step.</p>`,
+  syntax:`SELECT col FROM table_a\nUNION\nSELECT col FROM table_b;`,
+  defaultQuery:`SELECT name, 'employee' AS type FROM employees WHERE salary > 90000\nUNION ALL\nSELECT name, 'product' AS type FROM products WHERE price > 9000;`,
+  quiz:{ q:'What\'s the key difference between UNION and UNION ALL?', options:[
+    'UNION ALL is only for numbers','UNION removes duplicate rows, UNION ALL keeps them',
+    'UNION works on 3+ tables, UNION ALL only 2','There is no difference'], correct:1,
+    explain:'UNION performs an implicit de-duplication pass across the combined rows; UNION ALL simply concatenates the two result sets.' },
+  challenge:{ task:'Combine a list of all department locations and all customer_names from orders into a single column called label (use UNION so duplicates collapse).',
+    solution:`SELECT location AS label FROM departments UNION SELECT customer_name FROM orders;`, orderMatters:false }
+},
+
+/* ---------------------------- ADVANCED ---------------------------- */
+{
+  id:'case', category:'advanced', title:'CASE — conditional logic in SQL',
+  prose:`<p><strong>CASE</strong> lets you add if/else branching directly inside a query — useful for bucketing values, relabeling, or computing a conditional column.</p>`,
+  syntax:`SELECT column,\n  CASE\n    WHEN condition1 THEN 'A'\n    WHEN condition2 THEN 'B'\n    ELSE 'C'\n  END AS label\nFROM table_name;`,
+  defaultQuery:`SELECT name, salary,\n  CASE\n    WHEN salary >= 80000 THEN 'Senior band'\n    WHEN salary >= 60000 THEN 'Mid band'\n    ELSE 'Junior band'\n  END AS pay_band\nFROM employees;`,
+  quiz:{ q:'In a CASE expression, what happens if no WHEN condition matches and there\'s no ELSE?', options:[
+    'A SQL error is thrown','It returns NULL','It returns 0','It returns an empty string'], correct:1,
+    explain:'Without an ELSE, an unmatched row simply evaluates to NULL — it doesn\'t error out.' },
+  challenge:{ task:'Label each order as \'Bulk\' if quantity >= 5, otherwise \'Regular\'.',
+    solution:`SELECT id, quantity, CASE WHEN quantity >= 5 THEN 'Bulk' ELSE 'Regular' END AS size FROM orders;`, orderMatters:false }
+},
+{
+  id:'cte', category:'advanced', title:'CTEs — WITH ... AS, naming a subquery',
+  prose:`<p>A <strong>Common Table Expression</strong> (CTE) lets you name a subquery up front with <code>WITH</code>, then reference it like a table in the main query. It's mainly about readability — breaking a complex query into labeled steps — and it can reference itself for recursive queries.</p>`,
+  syntax:`WITH cte_name AS (\n  SELECT ...\n)\nSELECT * FROM cte_name;`,
+  defaultQuery:`WITH dept_avg AS (\n  SELECT department_id, AVG(salary) AS avg_salary\n  FROM employees\n  GROUP BY department_id\n)\nSELECT e.name, e.salary, d.avg_salary\nFROM employees e\nJOIN dept_avg d ON e.department_id = d.department_id\nWHERE e.salary > d.avg_salary;`,
+  quiz:{ q:'What is the main benefit of a CTE over an inline subquery?', options:[
+    'It runs faster, always','It makes a multi-step query more readable by naming each step',
+    'It is the only way to use JOIN','It permanently saves a table'], correct:1,
+    explain:'CTEs are primarily a readability tool — you break a query into named, sequential building blocks instead of nesting parentheses.' },
+  challenge:{ task:'Using a CTE, find employees earning above their department\'s average salary (reuse the pattern above).',
+    solution:`WITH dept_avg AS (SELECT department_id, AVG(salary) avgs FROM employees GROUP BY department_id) SELECT e.name FROM employees e JOIN dept_avg d ON e.department_id=d.department_id WHERE e.salary > d.avgs;`, orderMatters:false }
+},
+{
+  id:'correlated', category:'advanced', title:'Correlated subqueries',
+  prose:`<p>A <strong>correlated subquery</strong> references a column from the outer query, so it re-runs once per outer row instead of once total. Powerful, but can be slower on large tables than an equivalent JOIN.</p>`,
+  syntax:`SELECT a.col FROM table_a a\nWHERE a.value > (\n  SELECT AVG(b.value) FROM table_b b WHERE b.group_id = a.group_id\n);`,
+  defaultQuery:`SELECT e.name, e.department_id, e.salary\nFROM employees e\nWHERE e.salary > (\n  SELECT AVG(e2.salary) FROM employees e2 WHERE e2.department_id = e.department_id\n);`,
+  quiz:{ q:'What makes a subquery "correlated"?', options:[
+    'It uses a JOIN internally','It references a column from the outer query, so it depends on the current outer row',
+    'It always returns exactly one row','It must be in the SELECT clause'], correct:1,
+    explain:'A correlated subquery reaches "outside" itself to use a value from the row currently being processed by the outer query.' },
+  challenge:{ task:'Find products priced above the average price within their own category.',
+    solution:`SELECT p.name, p.category, p.price FROM products p WHERE p.price > (SELECT AVG(p2.price) FROM products p2 WHERE p2.category = p.category);`, orderMatters:false }
+},
+{
+  id:'exists', category:'advanced', title:'EXISTS / NOT EXISTS',
+  prose:`<p><strong>EXISTS</strong> checks whether a subquery returns any rows at all — it doesn't care about the values, just whether at least one row comes back. It's often faster than IN for large subqueries, and NOT EXISTS is the cleanest way to ask "rows in A with no match in B".</p>`,
+  syntax:`SELECT * FROM table_a a\nWHERE EXISTS (SELECT 1 FROM table_b b WHERE b.a_id = a.id);`,
+  defaultQuery:`SELECT d.name\nFROM departments d\nWHERE NOT EXISTS (\n  SELECT 1 FROM employees e WHERE e.department_id = d.id AND e.salary > 90000\n);`,
+  quiz:{ q:'What does EXISTS actually check?', options:[
+    'That a specific value is present','Whether the subquery returns one or more rows, regardless of their content',
+    'That the table is not empty','That a column is NOT NULL'], correct:1,
+    explain:'EXISTS is a pure presence check — SQL stops as soon as it finds one matching row, it never inspects the row\'s actual values.' },
+  challenge:{ task:'List employees who have never placed an order (use NOT EXISTS against the orders table).',
+    solution:`SELECT e.name FROM employees e WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.employee_id = e.id);`, orderMatters:false }
+},
+{
+  id:'views', category:'advanced', title:'Views — saving a query as a virtual table',
+  prose:`<p>A <strong>VIEW</strong> stores a SELECT statement under a name, so you can query it just like a table. It doesn't duplicate data — every time you query the view, the underlying SELECT re-runs. Great for hiding complexity behind a simple, reusable name.</p>`,
+  syntax:`CREATE VIEW view_name AS\nSELECT ...;\n\nSELECT * FROM view_name;`,
+  defaultQuery:`CREATE VIEW department_summary AS\nSELECT d.name AS department, COUNT(e.id) AS headcount, AVG(e.salary) AS avg_salary\nFROM departments d LEFT JOIN employees e ON e.department_id = d.id\nGROUP BY d.name;\n\nSELECT * FROM department_summary ORDER BY avg_salary DESC;`,
+  quiz:{ q:'What actually gets stored when you CREATE VIEW?', options:[
+    'A full copy of the query\'s result data','Just the SELECT statement itself — it re-runs each time you query the view',
+    'Nothing, views are only documentation','An index on the table'], correct:1,
+    explain:'A view is a saved query, not saved data — it stays live and reflects the current state of the underlying tables.' },
+  challenge:{ task:'Create a view called product_stock_value that shows each product\'s name and price * stock as total_value, then select from it ordered by total_value descending.',
+    solution:`CREATE VIEW product_stock_value AS SELECT name, price*stock AS total_value FROM products; SELECT * FROM product_stock_value ORDER BY total_value DESC;`, orderMatters:true }
+},
+
+/* ---------------------------- AGGREGATE DEEP DIVE ---------------------------- */
+{
+  id:'count', category:'aggregate', title:'COUNT() — counting rows and values',
+  prose:`<p><strong>COUNT()</strong> is the most-used aggregate function, and it has three distinct flavors people mix up:</p>
+  <ul>
+    <li><code>COUNT(*)</code> — counts every row in the group, NULLs included.</li>
+    <li><code>COUNT(column)</code> — counts only the rows where that column is <em>not NULL</em>.</li>
+    <li><code>COUNT(DISTINCT column)</code> — counts the number of unique non-NULL values.</li>
+  </ul>`,
+  syntax:`SELECT COUNT(*), COUNT(column), COUNT(DISTINCT column)\nFROM table_name;`,
+  defaultQuery:`SELECT\n  COUNT(*) AS total_employees,\n  COUNT(manager_id) AS employees_with_manager,\n  COUNT(DISTINCT department_id) AS departments_represented\nFROM employees;`,
+  quiz:{ q:'employees has 15 rows; 4 have a NULL manager_id. What does COUNT(manager_id) return?', options:['15','11','4','0'], correct:1,
+    explain:'COUNT(column) skips NULLs, so it only counts the 11 rows where manager_id is actually set.' },
+  challenge:{ task:'Count the total number of orders, and separately the number of distinct customers who\'ve ordered.',
+    solution:`SELECT COUNT(*) AS total_orders, COUNT(DISTINCT customer_name) AS distinct_customers FROM orders;`, orderMatters:true }
+},
+{
+  id:'sum', category:'aggregate', title:'SUM() — totals',
+  prose:`<p><strong>SUM()</strong> adds up a numeric column across a group. NULLs are ignored (treated as if not there, not as 0). It's almost always paired with GROUP BY or a JOIN when computing something like revenue.</p>`,
+  syntax:`SELECT SUM(column) FROM table_name;`,
+  defaultQuery:`SELECT o.customer_name, SUM(o.quantity * p.price) AS total_spent\nFROM orders o\nJOIN products p ON o.product_id = p.id\nWHERE o.status = 'Completed'\nGROUP BY o.customer_name\nORDER BY total_spent DESC;`,
+  quiz:{ q:'If a column has values 10, NULL, 20, what does SUM(column) return?', options:['NULL','30','0','Error'], correct:1,
+    explain:'SUM ignores NULLs entirely rather than treating them as zero, so it simply adds the real values: 10 + 20 = 30.' },
+  challenge:{ task:'Find the total budget across all departments (a single number).',
+    solution:`SELECT SUM(budget) AS total_budget FROM departments;`, orderMatters:true }
+},
+{
+  id:'avg', category:'aggregate', title:'AVG() — averages',
+  prose:`<p><strong>AVG()</strong> computes the mean of a numeric column, again ignoring NULLs — meaning NULLs also don't count toward the denominator. If you actually want NULLs treated as 0 in an average, wrap the column in <code>COALESCE(column, 0)</code> first.</p>`,
+  syntax:`SELECT AVG(column) FROM table_name;`,
+  defaultQuery:`SELECT department_id, ROUND(AVG(salary), 0) AS avg_salary\nFROM employees\nGROUP BY department_id\nORDER BY avg_salary DESC;`,
+  quiz:{ q:'A column has values 10, NULL, 30 (3 rows). What is AVG(column)?', options:['13.3 (treats NULL as 0)','20 (NULL excluded from both sum and count)','NULL','40'], correct:1,
+    explain:'AVG excludes NULLs from both the sum and the count, so it computes (10+30)/2 = 20, not (10+0+30)/3.' },
+  challenge:{ task:'Find the average price of products in the "Electronics" category.',
+    solution:`SELECT AVG(price) AS avg_price FROM products WHERE category = 'Electronics';`, orderMatters:true }
+},
+{
+  id:'minmax', category:'aggregate', title:'MIN() & MAX()',
+  prose:`<p><strong>MIN()</strong> and <strong>MAX()</strong> return the smallest and largest value in a group. They work on numbers, text (alphabetical), and dates (chronological, if stored as sortable text like 'YYYY-MM-DD') alike.</p>`,
+  syntax:`SELECT MIN(column), MAX(column) FROM table_name;`,
+  defaultQuery:`SELECT department_id, MIN(salary) AS lowest, MAX(salary) AS highest\nFROM employees\nGROUP BY department_id;`,
+  quiz:{ q:'MIN() on a text column returns...', options:[
+    'An error, MIN only works on numbers','The alphabetically first value',
+    'The shortest string','A random value'], correct:1,
+    explain:'MIN/MAX work on any comparable type — for text, that means alphabetical order.' },
+  challenge:{ task:'Find the earliest and latest order_date in the orders table.',
+    solution:`SELECT MIN(order_date) AS earliest, MAX(order_date) AS latest FROM orders;`, orderMatters:true }
+},
+{
+  id:'aggdistinct', category:'aggregate', title:'DISTINCT inside aggregates',
+  prose:`<p>Any aggregate function can take <code>DISTINCT</code> as a modifier — <code>SUM(DISTINCT col)</code>, <code>AVG(DISTINCT col)</code>, and so on — which de-duplicates the values <em>before</em> aggregating them. This is easy to overuse by accident: SUM(DISTINCT price) on an orders table would silently collapse repeated prices, undercounting revenue.</p>`,
+  syntax:`SELECT SUM(DISTINCT column) FROM table_name;`,
+  defaultQuery:`SELECT\n  SUM(quantity) AS total_units_naive,\n  SUM(DISTINCT quantity) AS total_units_wrong\nFROM orders;`,
+  quiz:{ q:'Why is SUM(DISTINCT quantity) almost always the wrong choice for "total units sold"?', options:[
+    'It throws an error','It only adds each distinct quantity value once, losing repeats — undercounting the real total',
+    'It\'s identical to SUM(quantity)','DISTINCT only works with COUNT'], correct:1,
+    explain:'DISTINCT strips out repeated values first, so two orders that both had quantity=1 only contribute "1" once to the sum — not what you want for a true total.' },
+  challenge:{ task:'Count how many distinct price points exist among all products (COUNT with DISTINCT).',
+    solution:`SELECT COUNT(DISTINCT price) AS distinct_prices FROM products;`, orderMatters:true }
+},
+{
+  id:'groupconcat', category:'aggregate', title:'GROUP_CONCAT — combining values into text',
+  prose:`<p><strong>GROUP_CONCAT()</strong> (called <code>STRING_AGG</code> in Postgres/SQL Server) squashes multiple values within a group into one comma-separated string — handy for a compact summary. You can change the separator with a second argument.</p>`,
+  syntax:`SELECT GROUP_CONCAT(column, ', ') FROM table_name GROUP BY other_column;`,
+  defaultQuery:`SELECT department_id, GROUP_CONCAT(name, ', ') AS team_members\nFROM employees\nGROUP BY department_id;`,
+  quiz:{ q:'What does GROUP_CONCAT(name) return for a group with 3 matching rows?', options:[
+    'The first name only','A single string with all 3 names joined together',
+    '3 separate rows','An array of 3 names'], correct:1,
+    explain:'GROUP_CONCAT folds every value in the group into one delimited text string, returned as a single value per group.' },
+  challenge:{ task:'For each order status, list the comma-separated customer_names that have that status.',
+    solution:`SELECT status, GROUP_CONCAT(customer_name, ', ') AS customers FROM orders GROUP BY status;`, orderMatters:false }
+},
+{
+  id:'nestedagg', category:'aggregate', title:'Nested aggregates & the WHERE vs HAVING recap',
+  prose:`<p>You can use the result of one aggregate inside another query — for example, finding the department with the highest <em>average</em> salary means first aggregating per department, then applying MAX to those aggregated values (SQL won't let you nest two aggregate calls directly like <code>MAX(AVG(x))</code> in one SELECT — you need a subquery or CTE for the second step).</p>
+  <p>Quick recap: <strong>WHERE</strong> filters rows pre-aggregation; <strong>HAVING</strong> filters groups post-aggregation. Getting this backwards is the most common aggregate-function bug.</p>`,
+  syntax:`SELECT MAX(avg_val) FROM (\n  SELECT AVG(column) AS avg_val FROM table_name GROUP BY group_col\n);`,
+  defaultQuery:`SELECT MAX(avg_salary) AS highest_dept_avg FROM (\n  SELECT AVG(salary) AS avg_salary FROM employees GROUP BY department_id\n);`,
+  quiz:{ q:'Why can\'t you write SELECT MAX(AVG(salary)) FROM employees directly?', options:[
+    'It\'s valid, this works fine','SQL doesn\'t allow nesting two aggregate functions in the same SELECT — you need a subquery to compute one first',
+    'MAX doesn\'t accept decimals','AVG must always be paired with GROUP BY'], correct:1,
+    explain:'Aggregate functions can\'t be nested directly in standard SQL. You compute the inner aggregate in a subquery/CTE, then aggregate that result in the outer query.' },
+  challenge:{ task:'Find the lowest of the per-department average salaries (MIN of the AVGs).',
+    solution:`SELECT MIN(avg_salary) FROM (SELECT AVG(salary) AS avg_salary FROM employees GROUP BY department_id);`, orderMatters:true }
+},
+{
+  id:'windowintro', category:'aggregate', title:'Window functions — OVER() and PARTITION BY',
+  prose:`<p>Regular aggregates collapse rows into one per group. <strong>Window functions</strong> use the same aggregate functions but keep every row, adding a computed column alongside — using <code>OVER()</code>. <code>PARTITION BY</code> works like GROUP BY, but again without collapsing rows.</p>`,
+  syntax:`SELECT column,\n  AVG(column) OVER (PARTITION BY group_col) AS group_avg\nFROM table_name;`,
+  defaultQuery:`SELECT name, department_id, salary,\n  ROUND(AVG(salary) OVER (PARTITION BY department_id), 0) AS dept_avg,\n  salary - AVG(salary) OVER (PARTITION BY department_id) AS diff_from_avg\nFROM employees\nORDER BY department_id;`,
+  quiz:{ q:'What\'s the key difference between GROUP BY and PARTITION BY (used with OVER)?', options:[
+    'They are exactly the same','PARTITION BY keeps every individual row, GROUP BY collapses rows into one per group',
+    'PARTITION BY only works on dates','GROUP BY is faster in every case'], correct:1,
+    explain:'PARTITION BY defines the same kind of grouping as GROUP BY, but the aggregate result is attached to every row in that group instead of collapsing them.' },
+  challenge:{ task:'For every product, show its price alongside the average price within its own category, without collapsing rows.',
+    solution:`SELECT name, category, price, AVG(price) OVER (PARTITION BY category) AS cat_avg FROM products;`, orderMatters:false }
+},
+{
+  id:'ranking', category:'aggregate', title:'Ranking — ROW_NUMBER, RANK, DENSE_RANK',
+  prose:`<p>Three closely related window functions rank rows within a partition, ordered by some column — but they handle ties differently:</p>
+  <ul>
+    <li><code>ROW_NUMBER()</code> — always unique, 1,2,3,4... even if values tie.</li>
+    <li><code>RANK()</code> — ties share a rank, but leaves a gap after: 1,2,2,4.</li>
+    <li><code>DENSE_RANK()</code> — ties share a rank, no gap: 1,2,2,3.</li>
+  </ul>`,
+  syntax:`SELECT column,\n  RANK() OVER (PARTITION BY group_col ORDER BY column DESC) AS rnk\nFROM table_name;`,
+  defaultQuery:`SELECT name, department_id, salary,\n  ROW_NUMBER() OVER (PARTITION BY department_id ORDER BY salary DESC) AS row_num,\n  RANK() OVER (PARTITION BY department_id ORDER BY salary DESC) AS rnk,\n  DENSE_RANK() OVER (PARTITION BY department_id ORDER BY salary DESC) AS dense_rnk\nFROM employees\nORDER BY department_id, salary DESC;`,
+  quiz:{ q:'Two employees tie for 2nd-highest salary in a department. What rank does the NEXT employee get under RANK()?', options:[
+    '3rd','4th (RANK leaves a gap for the tie)','2nd again','It causes an error'], correct:1,
+    explain:'RANK() counts the tied rows, so after two rows share rank 2, the next distinct row jumps to rank 4 — the gap reflects the 2 rows that preceded it.' },
+  challenge:{ task:'Find the single highest-paid employee within each department using RANK() (return only rank = 1 rows).',
+    solution:`SELECT * FROM (SELECT name, department_id, salary, RANK() OVER (PARTITION BY department_id ORDER BY salary DESC) AS rnk FROM employees) WHERE rnk = 1;`, orderMatters:false }
+},
+{
+  id:'runningtotal', category:'aggregate', title:'Running totals & LAG / LEAD',
+  prose:`<p>Adding <code>ORDER BY</code> inside <code>OVER()</code> without a PARTITION turns a SUM into a <strong>running total</strong> — each row's window is "all rows up to and including this one" by default.</p>
+  <p><code>LAG(column)</code> and <code>LEAD(column)</code> reach into the previous / next row within the ordered window — great for comparing a row to the one before it, like month-over-month change.</p>`,
+  syntax:`SELECT column,\n  SUM(column) OVER (ORDER BY date_col) AS running_total,\n  LAG(column) OVER (ORDER BY date_col) AS previous_value\nFROM table_name;`,
+  defaultQuery:`SELECT order_date, quantity,\n  SUM(quantity) OVER (ORDER BY order_date) AS running_units,\n  LAG(quantity) OVER (ORDER BY order_date) AS prev_order_qty\nFROM orders\nWHERE customer_name = 'Rajesh Kumar'\nORDER BY order_date;`,
+  quiz:{ q:'What does LAG(column) return for the very first row in the ordered window?', options:[
+    '0','NULL — there is no previous row','The last row\'s value (it wraps around)','An error'], correct:1,
+    explain:'LAG looks one row back; for the first row in the window there is nothing behind it, so it returns NULL by default.' },
+  challenge:{ task:'Show each order for customer "Anita Singh" with a running total of quantity ordered over time (ordered by order_date).',
+    solution:`SELECT order_date, quantity, SUM(quantity) OVER (ORDER BY order_date) AS running_qty FROM orders WHERE customer_name = 'Anita Singh' ORDER BY order_date;`, orderMatters:true }
+},
+{
+  id:'ntile', category:'aggregate', title:'NTILE & frame clauses — ROWS BETWEEN',
+  prose:`<p><strong>NTILE(n)</strong> splits an ordered partition into <code>n</code> roughly equal buckets — useful for quartiles, quintiles, salary bands, etc.</p>
+  <p>A <strong>frame clause</strong> like <code>ROWS BETWEEN 1 PRECEDING AND CURRENT ROW</code> narrows a window function to a sliding range of rows around the current one, instead of the whole partition — the basis of moving averages.</p>`,
+  syntax:`SELECT column,\n  NTILE(4) OVER (ORDER BY column) AS quartile,\n  AVG(column) OVER (ORDER BY column ROWS BETWEEN 1 PRECEDING AND CURRENT ROW) AS moving_avg\nFROM table_name;`,
+  defaultQuery:`SELECT name, salary,\n  NTILE(4) OVER (ORDER BY salary) AS salary_quartile,\n  ROUND(AVG(salary) OVER (ORDER BY salary ROWS BETWEEN 1 PRECEDING AND CURRENT ROW), 0) AS moving_avg\nFROM employees\nORDER BY salary;`,
+  quiz:{ q:'ROWS BETWEEN 1 PRECEDING AND CURRENT ROW defines a window of...', options:[
+    'Every row in the table','The current row plus the one immediately before it (2 rows total)',
+    'Only the current row','All rows after the current one'], correct:1,
+    explain:'That frame clause narrows the window to just 2 rows: the one directly before, and the current row — the basis for a simple 2-row moving average.' },
+  challenge:{ task:'Split employees into 3 salary tiers (NTILE(3)) ordered by salary ascending.',
+    solution:`SELECT name, salary, NTILE(3) OVER (ORDER BY salary) AS tier FROM employees ORDER BY salary;`, orderMatters:true }
+},
+
+/* ---------------------------- PROFESSIONAL TOOLKIT ---------------------------- */
+{
+  id:'constraints', category:'professional', title:'Constraints — making bad data impossible',
+  prose:`<p>Constraints are rules attached to a column or table that the database itself enforces — no matter which application, script, or person writes the data, the database refuses anything that breaks the rule. This matters more than app-level validation, because app-level checks can be forgotten, bypassed, or buggy; a constraint can't be.</p>
+  <ul>
+    <li><code>PRIMARY KEY</code> — uniquely identifies each row, and can't be NULL.</li>
+    <li><code>NOT NULL</code> — the column must always have a value.</li>
+    <li><code>UNIQUE</code> — no two rows can share the same value.</li>
+    <li><code>CHECK (expression)</code> — a custom rule, e.g. a price can never be negative.</li>
+    <li><code>DEFAULT value</code> — fills in a value automatically if none is given.</li>
+    <li><code>FOREIGN KEY ... REFERENCES</code> — a value must exist in another table (e.g. department_id must be a real department).</li>
+  </ul>`,
+  syntax:`CREATE TABLE t (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL,\n  email TEXT UNIQUE,\n  amount INTEGER CHECK (amount >= 0),\n  ref_id INTEGER REFERENCES other_table(id)\n);`,
+  defaultQuery:`CREATE TABLE IF NOT EXISTS interns (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL,\n  email TEXT UNIQUE,\n  stipend INTEGER CHECK (stipend >= 0),\n  department_id INTEGER REFERENCES departments(id)\n);\n\nINSERT INTO interns (name, email, stipend, department_id)\nVALUES ('Test Intern', 'test.intern@example.com', 5000, 1);\n\nSELECT * FROM interns;`,
+  quiz:{ q:'If you try to INSERT a row with stipend = -100 into the interns table above, what happens?', options:[
+    'It inserts fine, negative numbers are always allowed',
+    'The CHECK constraint rejects the insert with an error',
+    'It silently gets stored as 0','It only works if you add IGNORE'], correct:1,
+    explain:'CHECK (stipend >= 0) is enforced by the database on every insert or update — a value that fails it is rejected outright, protecting the table no matter what wrote to it.' },
+  challenge:{ task:'Insert a second intern named "Priya Singh" (email priya.singh@example.com, stipend 6000, department_id 3), then select all rows from interns ordered by id.',
+    solution:`INSERT INTO interns (name, email, stipend, department_id) VALUES ('Priya Singh','priya.singh@example.com',6000,3); SELECT * FROM interns ORDER BY id;`, orderMatters:true }
+},
+{
+  id:'nullhandling', category:'professional', title:'NULL handling — COALESCE, IFNULL, NULLIF',
+  prose:`<p>NULL means "unknown", and it quietly breaks naive code if you're not deliberate about it. Three small functions handle it cleanly:</p>
+  <ul>
+    <li><code>COALESCE(a, b, c, ...)</code> — returns the first non-NULL value in the list. Great for fallback chains.</li>
+    <li><code>IFNULL(a, b)</code> — SQLite's two-argument shortcut for the same idea.</li>
+    <li><code>NULLIF(a, b)</code> — returns NULL if a equals b, otherwise returns a. Useful for turning a "sentinel" value (like 0 or 'N/A') into a real NULL.</li>
+  </ul>`,
+  syntax:`SELECT COALESCE(column, 'fallback') FROM table_name;`,
+  defaultQuery:`SELECT e.name,\n  COALESCE(\n    (SELECT m.name FROM employees m WHERE m.id = e.manager_id),\n    'No manager (top level)'\n  ) AS manager_name\nFROM employees e;`,
+  quiz:{ q:'What does NULLIF(salary, 65000) return for a row where salary is exactly 65000?', options:[
+    '65000','0','NULL','An error'], correct:2,
+    explain:'NULLIF returns NULL whenever the two arguments are equal — it\'s a quick way to flag or blank out a specific sentinel value.' },
+  challenge:{ task:'Using NULLIF, return each employee\'s name and salary, but turn the salary into NULL wherever it\'s exactly 65000.',
+    solution:`SELECT name, NULLIF(salary, 65000) AS salary FROM employees;`, orderMatters:false }
+},
+{
+  id:'stringfns', category:'professional', title:'String functions — cleaning and shaping text',
+  prose:`<p>Real-world text data is messy — inconsistent casing, extra spaces, names crammed into one field. A handful of string functions handle most of it:</p>
+  <ul>
+    <li><code>UPPER() / LOWER()</code> — change case.</li>
+    <li><code>TRIM()</code> — strip leading/trailing whitespace.</li>
+    <li><code>LENGTH()</code> — character count.</li>
+    <li><code>SUBSTR(text, start, length)</code> — extract part of a string (1-indexed in SQLite).</li>
+    <li><code>INSTR(text, substring)</code> — position of a substring, 0 if not found.</li>
+    <li><code>REPLACE(text, old, new)</code> — swap all occurrences.</li>
+  </ul>`,
+  syntax:`SELECT UPPER(column), SUBSTR(column, 1, 3) FROM table_name;`,
+  defaultQuery:`SELECT name,\n  UPPER(name) AS shout_case,\n  LENGTH(name) AS char_count,\n  SUBSTR(name, 1, INSTR(name, ' ') - 1) AS first_name\nFROM employees\nLIMIT 6;`,
+  quiz:{ q:'In SQLite, SUBSTR(name, 1, 3) extracts characters starting at which position?', options:[
+    'Position 0 (like most programming languages)','Position 1 (SQL string functions are 1-indexed)',
+    'The last 3 characters','It depends on the column type'], correct:1,
+    explain:'Unlike most general-purpose languages, SQL string functions are 1-indexed — the first character of a string is position 1, not 0.' },
+  challenge:{ task:'Return every product\'s name in lowercase, along with its character length.',
+    solution:`SELECT LOWER(name) AS name_lower, LENGTH(name) AS len FROM products;`, orderMatters:false }
+},
+{
+  id:'datefns', category:'professional', title:'Date & time functions',
+  prose:`<p>SQLite stores dates as plain text (like <code>'2023-07-15'</code>), but a family of date functions still lets you compute with them properly:</p>
+  <ul>
+    <li><code>date('now')</code>, <code>datetime('now')</code> — current date/time.</li>
+    <li><code>strftime('%Y', column)</code> — pull out a piece (year, month, etc.) of a date.</li>
+    <li><code>julianday(a) - julianday(b)</code> — the number of days between two dates, as a plain number.</li>
+  </ul>
+  <p>Other databases (PostgreSQL, MySQL, SQL Server) use slightly different function names for the same ideas — the concepts carry over even when the syntax doesn't.</p>`,
+  syntax:`SELECT strftime('%Y-%m', date_column) AS year_month FROM table_name;`,
+  defaultQuery:`SELECT name, hire_date,\n  CAST((julianday('2026-07-17') - julianday(hire_date)) / 365 AS INTEGER) AS years_employed\nFROM employees\nORDER BY years_employed DESC;`,
+  quiz:{ q:'What does strftime(\'%m\', order_date) extract from a date like \'2023-12-01\'?', options:[
+    'The year: 2023','The day: 01','The month: 12','The full date unchanged'], correct:2,
+    explain:'%m is the month format code in strftime — here it pulls "12" out of the date string.' },
+  challenge:{ task:'Find all orders placed in December 2023 (month = 12).',
+    solution:`SELECT * FROM orders WHERE strftime('%Y-%m', order_date) = '2023-12';`, orderMatters:false }
+},
+{
+  id:'condagg', category:'professional', title:'Conditional aggregation — pivoting with SUM(CASE WHEN...)',
+  prose:`<p>Combining <code>CASE</code> with an aggregate function is one of the most useful patterns in real analytics SQL — it turns categories into columns, which is exactly what a pivot table does, without needing a special PIVOT keyword.</p>`,
+  syntax:`SELECT group_col,\n  SUM(CASE WHEN category_col = 'A' THEN 1 ELSE 0 END) AS a_count,\n  SUM(CASE WHEN category_col = 'B' THEN 1 ELSE 0 END) AS b_count\nFROM table_name\nGROUP BY group_col;`,
+  defaultQuery:`SELECT department_id,\n  SUM(CASE WHEN gender = 'F' THEN 1 ELSE 0 END) AS female_count,\n  SUM(CASE WHEN gender = 'M' THEN 1 ELSE 0 END) AS male_count\nFROM employees\nGROUP BY department_id;`,
+  quiz:{ q:'Why use SUM(CASE WHEN condition THEN 1 ELSE 0 END) instead of just COUNT(*)?', options:[
+    'They always give the same result, no reason','It lets you count multiple different categories side-by-side, as separate columns, in one query',
+    'SUM is faster than COUNT in every database','It\'s required whenever GROUP BY is used'], correct:1,
+    explain:'COUNT(*) collapses to one number per group. Wrapping a condition in CASE inside SUM lets you compute several category-specific counts as separate columns in a single pass.' },
+  challenge:{ task:'For each order status, show the total quantity for "Completed" and total quantity for "Pending" as two separate columns, in one row overall (no GROUP BY needed).',
+    solution:`SELECT SUM(CASE WHEN status='Completed' THEN quantity ELSE 0 END) AS completed_qty, SUM(CASE WHEN status='Pending' THEN quantity ELSE 0 END) AS pending_qty FROM orders;`, orderMatters:true }
+},
+{
+  id:'setops', category:'professional', title:'INTERSECT & EXCEPT — comparing two result sets',
+  prose:`<p>Alongside UNION, SQL has two more set operators for comparing two SELECTs with matching columns:</p>
+  <ul>
+    <li><code>INTERSECT</code> — only rows that appear in <em>both</em> queries.</li>
+    <li><code>EXCEPT</code> (called <code>MINUS</code> in Oracle) — rows from the first query that do <em>not</em> appear in the second.</li>
+  </ul>`,
+  syntax:`SELECT col FROM table_a\nEXCEPT\nSELECT col FROM table_b;`,
+  defaultQuery:`SELECT customer_name FROM orders WHERE status = 'Completed'\nINTERSECT\nSELECT customer_name FROM orders WHERE status = 'Pending';`,
+  quiz:{ q:'What does EXCEPT return?', options:[
+    'Rows in either query','Rows in both queries','Rows in the first query that are NOT in the second query',
+    'Rows in the second query that are not in the first'], correct:2,
+    explain:'EXCEPT (query A EXCEPT query B) keeps only rows produced by A that don\'t also show up in B — think of it as subtraction.' },
+  challenge:{ task:'Find customers who have a "Completed" order but have never had a "Cancelled" order.',
+    solution:`SELECT customer_name FROM orders WHERE status='Completed' EXCEPT SELECT customer_name FROM orders WHERE status='Cancelled';`, orderMatters:false }
+},
+{
+  id:'transactions', category:'professional', title:'Transactions & ACID — all or nothing',
+  prose:`<p>A <strong>transaction</strong> groups multiple statements so they succeed or fail together — captured by the acronym <strong>ACID</strong>: Atomicity (all-or-nothing), Consistency (rules always hold), Isolation (transactions don't see each other's half-finished work), Durability (once committed, it survives a crash).</p>
+  <ul>
+    <li><code>BEGIN TRANSACTION</code> — start a block of changes.</li>
+    <li><code>COMMIT</code> — make all the changes permanent.</li>
+    <li><code>ROLLBACK</code> — undo everything since BEGIN, as if it never happened.</li>
+  </ul>
+  <p>The example below actually runs a raise, proves it happened with a SELECT, then rolls it back — so you can see the change and its undo in one shot, without permanently altering the shared sample data.</p>`,
+  syntax:`BEGIN TRANSACTION;\nUPDATE table_name SET column = column + 1 WHERE condition;\nCOMMIT;   -- or ROLLBACK; to undo`,
+  defaultQuery:`BEGIN TRANSACTION;\nUPDATE employees SET salary = salary * 1.10 WHERE department_id = 3;\nSELECT name, salary FROM employees WHERE department_id = 3;\nROLLBACK;`,
+  quiz:{ q:'After BEGIN TRANSACTION ... UPDATE ... ROLLBACK, what is the state of the data?', options:[
+    'The UPDATE is permanently applied','The UPDATE is completely undone, as if it never ran',
+    'Half the rows are updated','It depends on how many rows were affected'], correct:1,
+    explain:'ROLLBACK discards every change made since the transaction began — atomicity means it\'s as if the UPDATE never happened at all.' },
+  challenge:{ task:'Inside a transaction, increase department 4\'s salaries by 5%, verify with a SELECT of that department, then ROLLBACK so nothing actually changes.',
+    solution:`BEGIN TRANSACTION; UPDATE employees SET salary = salary * 1.05 WHERE department_id = 4; SELECT name, salary FROM employees WHERE department_id = 4; ROLLBACK;`, orderMatters:true }
+},
+{
+  id:'indexes', category:'professional', title:'Indexes & EXPLAIN QUERY PLAN — how SQL finds rows fast',
+  prose:`<p>Without help, the database checks every single row to answer a filter (a "full table scan"). An <strong>index</strong> is a separate, sorted structure built on one or more columns that lets the database jump straight to matching rows instead — similar to an index at the back of a book.</p>
+  <p>Indexes aren't free: they speed up reads but slightly slow down writes (since the index has to be updated too), and they use extra storage — so they're added deliberately on columns you filter or join on often, not on everything.</p>
+  <p><code>EXPLAIN QUERY PLAN</code> shows you how the database intends to execute a query — whether it's scanning the whole table or using an index.</p>`,
+  syntax:`CREATE INDEX idx_name ON table_name(column);\nEXPLAIN QUERY PLAN SELECT ... WHERE column = value;`,
+  defaultQuery:`CREATE INDEX IF NOT EXISTS idx_orders_customer ON orders(customer_name);\n\nEXPLAIN QUERY PLAN\nSELECT * FROM orders WHERE customer_name = 'Rajesh Kumar';`,
+  quiz:{ q:'What\'s the main trade-off of adding an index to a column?', options:[
+    'No trade-off, indexes are always pure upside','Faster reads on that column, but slightly slower writes and extra storage',
+    'It makes SELECT * illegal','It only works with numeric columns'], correct:1,
+    explain:'An index speeds up lookups and filters on that column, but every INSERT/UPDATE/DELETE now also has to keep the index up to date, and the index itself takes disk space.' },
+  challenge:{ task:'Create an index on products(category), then use EXPLAIN QUERY PLAN to check the plan for filtering products where category = \'Electronics\'.',
+    solution:`CREATE INDEX IF NOT EXISTS idx_products_category ON products(category); EXPLAIN QUERY PLAN SELECT * FROM products WHERE category = 'Electronics';`, orderMatters:true }
+},
+{
+  id:'triggers', category:'professional', title:'Triggers — automating a reaction to a change',
+  prose:`<p>A <strong>trigger</strong> is a block of SQL that fires automatically whenever a specified event (INSERT, UPDATE, or DELETE) happens on a table — no application code required to remember to run it. A common use is audit logging: automatically recording every change to a sensitive column.</p>
+  <p>This example really does update employee data and really does log it — that's the point, so you can see the trigger fire for real.</p>`,
+  syntax:`CREATE TRIGGER trigger_name\nAFTER UPDATE OF column ON table_name\nBEGIN\n  INSERT INTO log_table (...) VALUES (OLD.column, NEW.column);\nEND;`,
+  defaultQuery:`CREATE TABLE IF NOT EXISTS salary_audit (\n  id INTEGER PRIMARY KEY AUTOINCREMENT,\n  employee_id INTEGER, old_salary INTEGER, new_salary INTEGER, changed_at TEXT\n);\n\nCREATE TRIGGER IF NOT EXISTS trg_salary_change\nAFTER UPDATE OF salary ON employees\nBEGIN\n  INSERT INTO salary_audit (employee_id, old_salary, new_salary, changed_at)\n  VALUES (OLD.id, OLD.salary, NEW.salary, datetime('now'));\nEND;\n\nUPDATE employees SET salary = salary + 1000 WHERE id = 9;\nSELECT * FROM salary_audit;`,
+  quiz:{ q:'In the trigger above, what do OLD and NEW refer to?', options:[
+    'OLD is a backup table, NEW is the live table','OLD is the row\'s values before the change, NEW is the row\'s values after',
+    'They are just arbitrary variable names with no fixed meaning','OLD refers to the oldest row in the table'], correct:1,
+    explain:'Inside a trigger, OLD and NEW are special references to the row\'s state before and after the triggering change — exactly what you need for an audit log.' },
+  challenge:{ task:'Update employee id 11\'s salary by adding 500, then select all rows from salary_audit to confirm the trigger logged it.',
+    solution:`UPDATE employees SET salary = salary + 500 WHERE id = 11; SELECT * FROM salary_audit;`, orderMatters:true }
+},
+{
+  id:'normalization', category:'professional', title:'Normalization — why data lives in separate tables',
+  prose:`<p><strong>Normalization</strong> is the discipline of organizing tables to avoid storing the same fact twice. A few of the guiding rules:</p>
+  <ul>
+    <li><strong>1NF</strong> — each column holds one atomic value (no comma-separated lists crammed into a single cell).</li>
+    <li><strong>2NF</strong> — every non-key column depends on the whole primary key, not just part of it.</li>
+    <li><strong>3NF</strong> — no non-key column depends on another non-key column (no "transitive" dependency).</li>
+  </ul>
+  <p>Notice this sample database already follows the idea: department name and budget live once in <code>departments</code>, and <code>employees</code> just points to it with <code>department_id</code>. If department name were copied into every employee row instead, renaming a department would mean updating dozens of rows — and missing even one creates inconsistent data. That risk is exactly what normalization removes.</p>`,
+  syntax:`-- Normalized: one fact, one place\nCREATE TABLE departments (id INTEGER PRIMARY KEY, name TEXT);\nCREATE TABLE employees (id INTEGER PRIMARY KEY, department_id INTEGER REFERENCES departments(id));`,
+  defaultQuery:`SELECT e.name, e.department_id, d.name AS dept_name, d.budget\nFROM employees e\nJOIN departments d ON e.department_id = d.id\nORDER BY d.name;`,
+  quiz:{ q:'What problem does normalization primarily prevent?', options:[
+    'Slow queries','Data duplication and the inconsistency that comes from updating only some copies of a fact',
+    'Running out of table names','The need for JOINs'], correct:1,
+    explain:'By storing each fact exactly once and referencing it via a foreign key, normalization removes the risk of two copies of the same fact silently drifting out of sync.' },
+  challenge:{ task:'Write a query joining employees to departments to show each employee\'s name, their department\'s name, and its location.',
+    solution:`SELECT e.name, d.name AS department, d.location FROM employees e JOIN departments d ON e.department_id = d.id;`, orderMatters:false }
+},
+{
+  id:'injection', category:'professional', title:'SQL injection — why input handling matters',
+  prose:`<p><strong>SQL injection</strong> happens when untrusted input (like text typed into a search box) is pasted directly into a query string instead of being treated as pure data — letting a malicious value change what the query actually does. It's consistently one of the most common real-world security vulnerabilities in web applications.</p>
+  <p>The fix used in every serious codebase is <strong>parameterized queries</strong> (also called prepared statements): you write the query with placeholders (like <code>?</code> or <code>:name</code>), and pass the user's value separately. The database then guarantees that value is only ever treated as data, never as part of the query's logic — no matter what characters it contains.</p>
+  <p>As a rule of thumb: never build a query by directly concatenating a raw string a user typed. Always use your database driver's parameter-binding feature instead.</p>`,
+  syntax:`-- Conceptual (actual syntax depends on your language/driver):\nSELECT * FROM users WHERE username = ?;\n-- driver binds the real value safely, separate from the query text`,
+  defaultQuery:`SELECT * FROM orders\nWHERE customer_name LIKE '%Kumar%';`,
+  quiz:{ q:'What\'s the standard defense against SQL injection when building a query from user input?', options:[
+    'Trust that the front-end form already validated it','Use parameterized queries / prepared statements so input is always treated as data, never as query code',
+    'Disable error messages so attackers can\'t see them','Only allow searches shorter than 50 characters'], correct:1,
+    explain:'Parameterized queries separate the query\'s structure from the data being searched for, so no value a user types can ever change what the query does — this is the industry-standard defense.' },
+  challenge:{ task:'Find all orders where the customer_name contains the word "Kumar" (a safe, ordinary text search using LIKE).',
+    solution:`SELECT * FROM orders WHERE customer_name LIKE '%Kumar%';`, orderMatters:false }
+},
+{
+  id:'capstone', category:'professional', title:'Capstone — combining CTEs, joins, aggregates & window functions',
+  prose:`<p>This is the pattern real analytics queries actually look like: aggregate first inside a CTE, then rank or compare on top of that aggregate. It pulls together almost everything from this whole tutorial into one query.</p>`,
+  syntax:`WITH agg AS (\n  SELECT group_col, SUM(value) AS total\n  FROM table_name JOIN other_table ON ...\n  GROUP BY group_col\n)\nSELECT *, RANK() OVER (ORDER BY total DESC) AS rnk FROM agg;`,
+  defaultQuery:`WITH customer_spend AS (\n  SELECT o.customer_name, SUM(o.quantity * p.price) AS total_spent\n  FROM orders o\n  JOIN products p ON o.product_id = p.id\n  WHERE o.status = 'Completed'\n  GROUP BY o.customer_name\n)\nSELECT customer_name, total_spent,\n  RANK() OVER (ORDER BY total_spent DESC) AS spend_rank\nFROM customer_spend\nORDER BY spend_rank;`,
+  quiz:{ q:'Why does the capstone query compute total_spent inside a CTE first, instead of ranking directly?', options:[
+    'It doesn\'t matter, it\'s just a style choice','You can\'t nest an aggregate (SUM) inside a window function\'s ORDER BY in one step — the aggregate has to be computed first, then ranked',
+    'CTEs run faster than subqueries in every database','RANK() cannot be used with JOINs'], correct:1,
+    explain:'RANK() OVER (ORDER BY total_spent DESC) needs total_spent to already exist as a column. Since SUM() must finish aggregating first, the CTE computes it as a separate, named step before the outer query ranks it.' },
+  challenge:{ task:'Using a CTE, find each employee\'s total revenue from Completed orders (quantity × price), then rank employees by that revenue using DENSE_RANK, ordered highest revenue first.',
+    solution:`WITH emp_rev AS (SELECT e.name, SUM(o.quantity*p.price) AS revenue FROM employees e JOIN orders o ON o.employee_id = e.id JOIN products p ON o.product_id = p.id WHERE o.status='Completed' GROUP BY e.name) SELECT name, revenue, DENSE_RANK() OVER (ORDER BY revenue DESC) AS rnk FROM emp_rev ORDER BY revenue DESC;`, orderMatters:true }
+},
+];
+
+/* ============================= ENGINE ============================= */
+
+const CAT_MAP = Object.fromEntries(CATEGORIES.map(c=>[c.id,c]));
+let db;
+const completed = new Set();
+
+function pillHtml(catId){
+  const c = CAT_MAP[catId];
+  return `<span class="pill" style="background:var(--${c.color}-bg);color:var(--${c.color}-ink)">${c.label}</span>`;
+}
+
+function renderSidebarNav(){
+  const root = document.getElementById('nav-groups');
+  root.innerHTML = CATEGORIES.map(cat=>{
+    const items = LESSONS.filter(l=>l.category===cat.id).map(l=>`
+      <a class="nav-link" data-lesson="${l.id}" href="#${l.id}">
+        <span class="nav-check" id="check-${l.id}"></span>
+        <span>${l.title.split(' — ')[0]}</span>
+      </a>`).join('');
+    return `<div class="nav-group">
+      <div class="nav-group-label"><span class="nav-dot" style="background:var(--${cat.color})"></span>${cat.label}</div>
+      ${items}
+    </div>`;
+  }).join('');
+  document.getElementById('stat-lessons').textContent = LESSONS.length;
+  document.getElementById('stat-agg').textContent = LESSONS.filter(l=>l.category==='aggregate').length;
+}
+
+function updateProgress(){
+  document.getElementById('progress-count').textContent = `${completed.size}/${LESSONS.length}`;
+  document.getElementById('progress-fill').style.width = `${(completed.size/LESSONS.length)*100}%`;
+  LESSONS.forEach(l=>{
+    const el = document.getElementById('check-'+l.id);
+    if(el) el.classList.toggle('done', completed.has(l.id));
+    if(el && completed.has(l.id)) el.textContent = '✓';
+  });
+}
+
+function markDone(id){
+  completed.add(id);
+  updateProgress();
+}
+
+function renderLesson(l){
+  return `
+  <section class="lesson" id="${l.id}">
+    <div class="lesson-head">${pillHtml(l.category)}</div>
+    <h2>${l.title}</h2>
+    <div class="prose">${l.prose}</div>
+    <div class="syntax-box"><span class="tag">Syntax</span><pre>${l.syntax}</pre></div>
+
+    <div class="console">
+      <div class="console-bar">
+        <div class="console-dots"><span></span><span></span><span></span></div>
+        <div class="console-title">query-${l.id}.sql</div>
+        <button class="run-btn" data-run="${l.id}">▶ Run query</button>
+      </div>
+      <textarea class="sql-editor" id="editor-${l.id}" spellcheck="false">${l.defaultQuery}</textarea>
+      <div class="result-wrap" id="result-${l.id}"></div>
+    </div>
+
+    <div class="check-block">
+      <h4><span class="badge-icon" style="background:var(--${CAT_MAP[l.category].color})">?</span> Quick check</h4>
+      <p style="font-size:13.5px;margin:0 0 10px;">${l.quiz.q}</p>
+      <div class="quiz-options" id="quiz-${l.id}">
+        ${l.quiz.options.map((opt,i)=>`<button class="quiz-opt" data-quiz="${l.id}" data-idx="${i}">${opt}</button>`).join('')}
+      </div>
+      <div class="quiz-feedback" id="quizfeedback-${l.id}"></div>
+    </div>
+
+    <div class="check-block">
+      <h4><span class="badge-icon" style="background:var(--indigo)">✎</span> Try it yourself</h4>
+      <p class="challenge-task">${l.challenge.task}</p>
+      <div class="console">
+        <div class="console-bar">
+          <div class="console-dots"><span></span><span></span><span></span></div>
+          <div class="console-title">your-answer.sql</div>
+          <button class="run-btn" data-check="${l.id}">✓ Check my query</button>
+        </div>
+        <textarea class="sql-editor" id="challenge-${l.id}" spellcheck="false" style="min-height:70px;">-- write your query here
+</textarea>
+        <div class="result-wrap" id="challengeresult-${l.id}"></div>
+      </div>
+      <div class="challenge-feedback" id="challengefeedback-${l.id}"></div>
+      <button class="reveal-btn" data-reveal="${l.id}">Show solution</button>
+    </div>
+  </section>`;
+}
+
+function renderAllLessons(){
+  document.getElementById('lessons-root').innerHTML = LESSONS.map(renderLesson).join('');
+}
+
+/* ---- query execution ---- */
+function execSql(sql){
+  try{
+    const res = db.exec(sql);
+    return { ok:true, res };
+  }catch(e){
+    return { ok:false, error: e.message };
+  }
+}
+
+function renderResult(containerId, sql){
+  const container = document.getElementById(containerId);
+  const {ok, res, error} = execSql(sql);
+  if(!ok){
+    container.innerHTML = `<div class="result-msg error">✕ ${escapeHtml(error)}</div>`;
+    return null;
+  }
+  if(!res || res.length===0){
+    container.innerHTML = `<div class="result-msg ok">✓ Query executed successfully — no rows returned.</div>`;
+    return {columns:[], values:[]};
+  }
+  const r = res[res.length-1];
+  const rowWord = r.values.length===1 ? 'row' : 'rows';
+  let html = `<div class="result-msg ok">✓ ${r.values.length} ${rowWord} returned</div>`;
+  html += `<div class="result-table-scroll"><table class="result-table"><thead><tr>${r.columns.map(c=>`<th>${escapeHtml(c)}</th>`).join('')}</tr></thead><tbody>`;
+  r.values.forEach(row=>{
+    html += `<tr>${row.map(v=>`<td>${v===null?'<span style="color:#7A7196">NULL</span>':escapeHtml(String(v))}</td>`).join('')}</tr>`;
+  });
+  html += `</tbody></table></div>`;
+  container.innerHTML = html;
+  return r;
+}
+
+function escapeHtml(s){
+  return s.replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+/* ---- events ---- */
+document.addEventListener('click', (e)=>{
+  const runBtn = e.target.closest('[data-run]');
+  if(runBtn){
+    const id = runBtn.dataset.run;
+    const sql = document.getElementById('editor-'+id).value;
+    renderResult('result-'+id, sql);
+    return;
+  }
+
+  const checkBtn = e.target.closest('[data-check]');
+  if(checkBtn){
+    const id = checkBtn.dataset.check;
+    const lesson = LESSONS.find(l=>l.id===id);
+    const userSql = document.getElementById('challenge-'+id).value;
+    const userResult = renderResult('challengeresult-'+id, userSql);
+    const fb = document.getElementById('challengefeedback-'+id);
+    fb.classList.add('show');
+    if(userResult === null){
+      fb.className = 'challenge-feedback show bad';
+      fb.textContent = 'Your query has an error — fix it and try again.';
+      return;
+    }
+    const solRes = execSql(lesson.challenge.solution);
+    if(!solRes.ok || !solRes.res || solRes.res.length===0){
+      fb.className='challenge-feedback show bad'; fb.textContent='Could not verify (internal check error).'; return;
+    }
+    const expected = solRes.res[solRes.res.length-1];
+    const norm = (r)=> r.values.map(row=>row.map(v=> v===null?'␀':String(v)).join('|')).sort();
+    const a = lesson.challenge.orderMatters ? expected.values.map(row=>row.map(v=>v===null?'␀':String(v)).join('|')) : norm(expected);
+    const b = lesson.challenge.orderMatters ? userResult.values.map(row=>row.map(v=>v===null?'␀':String(v)).join('|')) : norm(userResult);
+    const match = JSON.stringify(a) === JSON.stringify(b);
+    if(match){
+      fb.className='challenge-feedback show ok';
+      fb.textContent = '✓ Nice — that matches the expected result!';
+      markDone(id);
+    }else{
+      fb.className='challenge-feedback show bad';
+      fb.textContent = `✕ Not quite — your result doesn't match yet (returned ${userResult.values.length} row(s), expected ${expected.values.length}). Try again, or reveal the solution below.`;
+    }
+    return;
+  }
+
+  const revealBtn = e.target.closest('[data-reveal]');
+  if(revealBtn){
+    const id = revealBtn.dataset.reveal;
+    const lesson = LESSONS.find(l=>l.id===id);
+    document.getElementById('challenge-'+id).value = lesson.challenge.solution;
+    return;
+  }
+
+  const quizOpt = e.target.closest('[data-quiz]');
+  if(quizOpt){
+    const id = quizOpt.dataset.quiz;
+    const idx = parseInt(quizOpt.dataset.idx,10);
+    const lesson = LESSONS.find(l=>l.id===id);
+    const group = document.getElementById('quiz-'+id);
+    [...group.children].forEach(btn=>btn.disabled = true);
+    if(idx === lesson.quiz.correct){
+      quizOpt.classList.add('correct');
+      markDone(id);
+    }else{
+      quizOpt.classList.add('wrong');
+      group.children[lesson.quiz.correct].classList.add('correct');
+    }
+    const fb = document.getElementById('quizfeedback-'+id);
+    fb.className = 'quiz-feedback show ' + (idx===lesson.quiz.correct ? 'ok':'bad');
+    fb.textContent = (idx===lesson.quiz.correct ? '✓ Correct — ' : '✕ Not quite — ') + lesson.quiz.explain;
+    return;
+  }
+
+  if(e.target.id === 'schema-open'){ openDrawer(); }
+  if(e.target.id === 'drawer-close' || e.target.id==='overlay'){ closeDrawer(); }
+});
+
+/* nav active state on scroll */
+const sections = ()=> LESSONS.map(l=>document.getElementById(l.id));
+function setupScrollSpy(){
+  const observer = new IntersectionObserver((entries)=>{
+    entries.forEach(entry=>{
+      if(entry.isIntersecting){
+        document.querySelectorAll('.nav-link').forEach(a=>a.classList.remove('active'));
+        const link = document.querySelector(`.nav-link[data-lesson="${entry.target.id}"]`);
+        if(link) link.classList.add('active');
+      }
+    });
+  }, {rootMargin:'-10% 0px -70% 0px'});
+  sections().forEach(s=> s && observer.observe(s));
+}
+
+/* schema drawer */
+function openDrawer(){
+  document.getElementById('overlay').classList.add('show');
+  document.getElementById('drawer').classList.add('show');
+  renderDrawerBody();
+}
+function closeDrawer(){
+  document.getElementById('overlay').classList.remove('show');
+  document.getElementById('drawer').classList.remove('show');
+}
+function renderDrawerBody(){
+  const tables = [
+    {name:'departments', cols:['id','name','budget','location']},
+    {name:'employees', cols:['id','name','department_id','salary','hire_date','manager_id','gender']},
+    {name:'products', cols:['id','name','category','price','stock']},
+    {name:'orders', cols:['id','employee_id','product_id','customer_name','order_date','quantity','status']},
+  ];
+  const body = document.getElementById('drawer-body');
+  body.innerHTML = tables.map(t=>{
+    const {res} = execSql(`SELECT * FROM ${t.name} LIMIT 3`);
+    let sample = '';
+    if(res && res[0]){
+      sample = `<div class="result-table-scroll" style="margin-top:6px;"><table class="result-table" style="font-size:11px;"><thead><tr>${res[0].columns.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${res[0].values.map(r=>`<tr>${r.map(v=>`<td>${v===null?'NULL':v}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    }
+    return `<div class="schema-table">
+      <div class="t-name">${t.name}</div>
+      <div class="t-cols">${t.cols.map(c=>`<div>• ${c}</div>`).join('')}</div>
+      ${sample}
+    </div>`;
+  }).join('');
+}
+
+/* ---- boot ---- */
+renderSidebarNav();
+renderAllLessons();
+updateProgress();
+setupScrollSpy();
+
+document.getElementById('lessons-root').innerHTML =
+  `<div style="padding:60px 56px;color:var(--ink-soft);font-family:'JetBrains Mono';">⏳ Loading SQLite engine (sql.js via WebAssembly)...</div>`;
+
+initSqlJs({ locateFile: file => `https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/${file}` }).then(SQL=>{
+  db = new SQL.Database();
+  db.run(SCHEMA_SQL);
+  renderAllLessons();
+  setupScrollSpy();
+}).catch(err=>{
+  document.getElementById('lessons-root').innerHTML =
+    `<div style="padding:60px 56px;color:var(--err);">Could not load the SQL engine (${escapeHtml(err.message)}). Check your internet connection and reload — this page loads sql.js from a CDN.</div>`;
+});
+</script>
+</body>
+</html>
